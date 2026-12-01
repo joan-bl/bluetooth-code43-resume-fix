@@ -7,7 +7,8 @@
 #
 #   - Copia Fix-BluetoothOnResume.ps1 a C:\Scripts\
 #   - Crea la tarea "\Bluetooth\Fix Bluetooth On Resume"
-#       Disparador: System / Power-Troubleshooter / ID 1
+#       Disparadores: System / Power-Troubleshooter / ID 1 (reanudacion)
+#                     System / BTHUSB / ID 17 (adaptador descargado)
 #       Cuenta:     SYSTEM, privilegios mas altos, oculta
 #
 # Uso (se auto-eleva a administrador si hace falta):
@@ -83,12 +84,16 @@ $xml = @"
 <Task version="1.4" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
   <RegistrationInfo>
     <Author>$author</Author>
-    <Description>Reinicia el adaptador Bluetooth Intel AX210 al salir de suspension/hibernacion si aparece el Codigo 43. Log: $InstallDir\Logs\BluetoothResumeFix.log</Description>
+    <Description>Reinicia el adaptador Bluetooth Intel AX210 al salir de suspension/hibernacion si falla (Codigo 43 o adaptador desaparecido). Log: $InstallDir\Logs\BluetoothResumeFix.log</Description>
   </RegistrationInfo>
   <Triggers>
     <EventTrigger>
       <Enabled>true</Enabled>
       <Subscription>&lt;QueryList&gt;&lt;Query Id="0" Path="System"&gt;&lt;Select Path="System"&gt;*[System[Provider[@Name='Microsoft-Windows-Power-Troubleshooter'] and EventID=1]]&lt;/Select&gt;&lt;/Query&gt;&lt;/QueryList&gt;</Subscription>
+    </EventTrigger>
+    <EventTrigger>
+      <Enabled>true</Enabled>
+      <Subscription>&lt;QueryList&gt;&lt;Query Id="0" Path="System"&gt;&lt;Select Path="System"&gt;*[System[Provider[@Name='BTHUSB'] and EventID=17]]&lt;/Select&gt;&lt;/Query&gt;&lt;/QueryList&gt;</Subscription>
     </EventTrigger>
   </Triggers>
   <Principals>
@@ -113,7 +118,7 @@ $xml = @"
     <Hidden>false</Hidden>
     <RunOnlyIfIdle>false</RunOnlyIfIdle>
     <WakeToRun>false</WakeToRun>
-    <ExecutionTimeLimit>PT5M</ExecutionTimeLimit>
+    <ExecutionTimeLimit>PT10M</ExecutionTimeLimit>
     <Priority>7</Priority>
   </Settings>
   <Actions Context="Author">
@@ -130,10 +135,10 @@ Write-Host "Tarea '$TaskPath$TaskName' registrada." -ForegroundColor Green
 
 # ---------- Prueba ----------
 Write-Host ''
-Write-Host 'Lanzando una ejecucion de prueba de la tarea (tarda ~10-15 s)...'
+Write-Host 'Lanzando una ejecucion de prueba de la tarea (tarda ~2-3 min: vigila el Bluetooth un rato)...'
 Start-ScheduledTask -TaskPath $TaskPath -TaskName $TaskName
 Start-Sleep -Seconds 2
-$deadline = (Get-Date).AddSeconds(90)
+$deadline = (Get-Date).AddSeconds(240)
 while ((Get-ScheduledTask -TaskPath $TaskPath -TaskName $TaskName).State -eq 'Running' -and (Get-Date) -lt $deadline) {
     Start-Sleep -Seconds 2
 }
