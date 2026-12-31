@@ -9,7 +9,9 @@ Tarea programada de Windows que **repara automáticamente el adaptador Bluetooth
 Al salir de suspensión o hibernación, el Bluetooth (tarjeta Intel AX210) a veces deja de funcionar. Pasa de dos formas:
 
 - **Código 43:** en el Administrador de dispositivos aparece con un triángulo amarillo. Se arreglaba a mano deshabilitando y volviendo a habilitar el dispositivo.
-- **Desaparece:** unos segundos después de despertar, el adaptador se cae y en *Controladoras de bus serie universal* aparece **"Dispositivo USB desconocido (Error de solicitud de descriptor de dispositivo)"**. A veces aparecen dos: el otro es un aparato que va conectado al mismo concentrador USB (en este PC, uno de NZXT). Esto pasa más o menos 1 de cada 7 veces.
+- **Desaparece:** unos segundos después de despertar, el adaptador se cae y en *Controladoras de bus serie universal* aparece **"Dispositivo USB desconocido (Error de solicitud de descriptor de dispositivo)"**. A veces aparecen dos: el otro es un aparato que va conectado al mismo concentrador USB (en este PC, uno de NZXT). Es el caso menos frecuente de los dos.
+
+En este PC falla al volver de **Suspender**, pero no al encenderlo después de **Apagar** (datos en el apartado 9 de `docs/informe-tecnico.md`).
 
 Este script lo hace solo.
 

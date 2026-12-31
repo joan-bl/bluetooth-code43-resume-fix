@@ -270,11 +270,27 @@ Es un parche, no una causa raíz, pero evitaría el paso manual.
 
 ---
 
-## 9. Información pendiente de añadir antes de publicar
+## 9. Datos nuevos: cuándo falla exactamente (31/12/2026)
+
+Se cruzó cada reanudación (Power-Troubleshooter, evento 1) con los fallos del adaptador (BTHUSB, evento 17), del 16/11 al 31/12/2026:
+
+| Cómo vuelve el PC | `TargetState` | Veces | Con fallo del Bluetooth |
+|---|---|---|---|
+| De **suspensión (S3)** | 4 | 17 | **17** |
+| De **apagado con Inicio rápido** | 6 | 24 | **0** |
+
+- **El fallo no es aleatorio:** en este periodo ha ocurrido en todas las salidas de S3 y en ninguna salida de apagado con Inicio rápido. Parecía intermitente porque se mezclaban los dos casos.
+- En hibernación (`TargetState` 5) el registro histórico muestra reanudaciones con fallo y sin él; no se ha analizado a fondo.
+- **Resultado del parche** desde la versión del 01/12/2026: 7 salidas de S3, 7 fallos y 7 reparaciones automáticas al primer intento. En 5 bastó con reiniciar el adaptador (Código 43) y en 2 hubo que reiniciar el concentrador USB (adaptador desaparecido, 04/12 y 15/12).
+- **Origen del despertar poco fiable:** Windows atribuye casi todas las salidas de S3 a la tarjeta de red por cable (I219-V), aunque no tiene cable. En la última, `powercfg /lastwake` señala también un receptor USB de teclado y ratón, y Windows registra actividad de teclado o ratón en el mismo segundo. No se ha comprobado si esa tarjeta tiene relación con el fallo.
+
+---
+
+## 10. Información pendiente de añadir antes de publicar
 
 Estos datos ayudarían mucho a quien intente ayudar y no constan en los informes originales. Las versiones de driver ya están en la tabla de la sección 2. Pendiente de rellenar (opcional):
 
-- [ ] Si el fallo vuelve en **suspensión (S3)**, en **hibernación (S4)** o en ambas desde la BIOS F12c, y cuánto tiempo pasó entre la actualización de BIOS y la reaparición del problema.
+- [ ] Si el fallo vuelve también en **hibernación (S4)** desde la BIOS F12c (en S3 sí, ver apartado 9), y cuánto tiempo pasó entre la actualización de BIOS y la reaparición del problema.
 - [ ] Si algo cambió en el sistema entre la actualización de BIOS y la reaparición del fallo (actualizaciones de Windows, drivers, software nuevo).
 - [ ] Eventos del Visor de eventos justo en la reanudación (System, Kernel-PnP, USB, Power-Troubleshooter).
 - [ ] Salida de `powercfg /a` y `powercfg /requests` actuales.
